@@ -2,7 +2,7 @@
 # Wrappers sencillos sobre whiptail. Todas las funciones devuelven el texto
 # introducido por el usuario en stdout (echo), listo para usar en $(ui_input ...).
 
-WT_BACKTITLE="Asistente de instalación — replicar este servidor"
+WT_BACKTITLE="UbuntuTheatre — Asistente de instalación de tu cine en casa"
 
 ui_msg() {
     local title="$1" text="$2"

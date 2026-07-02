@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎬 ServerSetup — Tu servidor multimedia en un solo comando
+# 🎬 UbuntuTheatre — Tu cine en casa, en un solo comando
 
 **Asistente guiado que convierte un Ubuntu Server recién instalado en un centro multimedia completo:
 descargas por torrent y eMule, biblioteca Plex, un chat con IA para pedir pelis y series, y acceso
@@ -10,9 +10,24 @@ seguro desde fuera de casa.**
 [![Bash](https://img.shields.io/badge/Bash-4EAA25?logo=gnubash&logoColor=white)](install.sh)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](assets/mediabot)
 [![Ubuntu Server](https://img.shields.io/badge/Ubuntu%20Server-24.04-E95420?logo=ubuntu&logoColor=white)](https://ubuntu.com/download/server)
-[![Sin conocimientos técnicos](https://img.shields.io/badge/Pensado%20para-cualquiera-brightgreen.svg)](#-por-qué-es-fácil)
+[![Sin conocimientos técnicos](https://img.shields.io/badge/Pensado%20para-cualquiera-brightgreen.svg)](#-despliegue-en-cualquier-pc)
 
 </div>
+
+---
+
+## ⚡ Inicio rápido
+
+En tu Ubuntu Server nuevo, solo dos comandos:
+
+```bash
+git clone https://github.com/Indi733/UbuntuTheatre.git
+cd UbuntuTheatre
+sudo bash install.sh
+```
+
+A partir de ahí, todo son menús en pantalla que te van guiando. ¿Quieres verlo sin instalar nada?
+Añade `--dry-run` al final. Más detalles en [Despliegue en cualquier PC](#-despliegue-en-cualquier-pc).
 
 ---
 
@@ -78,11 +93,11 @@ que se rellenan con tus respuestas.
 
 ```bash
 # Clonar desde GitHub directamente en el servidor:
-git clone https://github.com/Indi733/ServerSetup.git
-cd ServerSetup
+git clone https://github.com/Indi733/UbuntuTheatre.git
+cd UbuntuTheatre
 
 # …o copiarla desde otro equipo:
-scp -r ServerSetup usuario@ip-del-servidor:~/
+scp -r UbuntuTheatre usuario@ip-del-servidor:~/
 ```
 
 **2. Ejecútalo:**
@@ -145,7 +160,7 @@ resto sigue funcionando. El asistente te pide cada una con instrucciones de dón
 ## 🗂️ Estructura del proyecto
 
 ```
-ServerSetup/
+UbuntuTheatre/
 ├── install.sh              # Punto de entrada — sudo bash install.sh
 ├── lib/                    # Funciones compartidas
 │   ├── common.sh           #   logging, plantillas, almacén de respuestas, apt…
