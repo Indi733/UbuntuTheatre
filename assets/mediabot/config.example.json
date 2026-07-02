@@ -1,0 +1,31 @@
+{
+  "_comment": "Copia este fichero a config.json y rellena tus datos. NUNCA subas config.json a git.",
+
+  "hispashare_user": "",
+  "hispashare_pass": "",
+
+  "amule_host": "127.0.0.1",
+  "amule_port": "4712",
+  "amule_pass": "",
+
+  "qbit_host": "127.0.0.1",
+  "qbit_port": "8080",
+  "qbit_user": "admin",
+  "qbit_pass": "",
+
+  "series_category": "Series",
+  "default_source": "all",
+
+  "gemini_api_keys": [""],
+  "groq_api_keys": [],
+  "tmdb_api_key": "",
+
+  "plex_host": "127.0.0.1",
+  "plex_port": "32400",
+  "plex_token": "",
+  "plex_movies_section": "",
+  "plex_series_section": "",
+
+  "alexa_token": "",
+  "alexa_skill_id": ""
+}

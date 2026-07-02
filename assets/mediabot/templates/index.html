@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <title>MediaBot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:            #09090b;
+      --surface:       rgba(255, 255, 255, 0.035);
+      --surface-solid: #141417;
+      --surface2:      rgba(255, 255, 255, 0.06);
+      --border:        rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      --accent:        #3b82f6;
+      --accent-2:      #6366f1;
+      --accent-grad:   linear-gradient(135deg, #3b82f6, #6366f1);
+      --accent-soft:   rgba(59, 130, 246, 0.14);
+      --accent-glow:   rgba(59, 130, 246, 0.35);
+
+      --danger:        #ef4444;
+      --success:       #22c55e;
+      --warn:          #f59e0b;
+
+      --text:          #ededf0;
+      --text-soft:     #b4b4bc;
+      --text-muted:    #6b6b76;
+
+      --radius:        16px;
+      --shadow:        0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Modo eMule: acento violeta */
+    body.mode-emule {
+      --accent:      #8b5cf6;
+      --accent-2:    #a855f7;
+      --accent-grad: linear-gradient(135deg, #8b5cf6, #a855f7);
+      --accent-soft: rgba(139, 92, 246, 0.14);
+      --accent-glow: rgba(139, 92, 246, 0.35);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* Resplandor de fondo */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 15% -10%, rgba(59, 130, 246, 0.10), transparent 60%),
+        radial-gradient(ellipse 50% 35% at 90% 110%, rgba(99, 102, 241, 0.08), transparent 60%);
+      transition: opacity 0.6s;
+    }
+    body.mode-emule .bg-glow {
+      background:
+        radial-gradient(ellipse 60% 40% at 15% -10%, rgba(139, 92, 246, 0.10), transparent 60%),
+        radial-gradient(ellipse 50% 35% at 90% 110%, rgba(168, 85, 247, 0.08), transparent 60%);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* ══ Header ══ */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      flex-shrink: 0;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--accent-grad);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 16px var(--accent-glow);
+      flex-shrink: 0;
+      transition: background 0.4s, box-shadow 0.4s;
+    }
+    .title { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+    .subtitle { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+
+    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.3px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .pill.gemini { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.25); color: #60a5fa; }
+    .pill.groq   { background: rgba(168, 85, 247, 0.12); border-color: rgba(168, 85, 247, 0.25); color: #c084fc; }
+    .pill.warn     { color: var(--warn);   border-color: rgba(245, 158, 11, 0.35); }
+    .pill.critical { color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
+
+    .icon-btn {
+      position: relative;
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-soft);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+    }
+    .icon-btn:hover { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn svg { width: 18px; height: 18px; }
+
+    .dl-badge {
+      position: absolute;
+      top: -5px; right: -5px;
+      min-width: 17px; height: 17px;
+      padding: 0 4px;
+      border-radius: 10px;
+      background: var(--accent-grad);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+    .dl-badge.visible { display: flex; animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+    /* ══ Tabs (segmented control) ══ */
+    .tab-bar {
+      padding: 12px 20px 4px;
+      flex-shrink: 0;
+    }
+    .tabs {
+      position: relative;
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+    }
+    .tab {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      padding: 9px 0;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: color 0.25s;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .tab.active { color: white; }
+    .tab-indicator {
+      position: absolute;
+      top: 4px; bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border-radius: 10px;
+      background: var(--accent-grad);
+      box-shadow: 0 2px 12px var(--accent-glow);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.4s;
+    }
+    .tabs.emule .tab-indicator { transform: translateX(100%); }
+
+    /* ══ Mensajes ══ */
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+      overscroll-behavior: contain;
+    }
+    #messages::-webkit-scrollbar { width: 5px; }
+    #messages::-webkit-scrollbar-track { background: transparent; }
+    #messages::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      animation: msgIn 0.35s cubic-bezier(0.21, 1.02, 0.73, 1);
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .msg-row.user { align-items: flex-end; }
+    .msg-row.bot  { align-items: flex-start; }
+
+    .bubble {
+      max-width: 82%;
+      padding: 11px 16px;
+      border-radius: 18px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+    .msg-row.user .bubble {
+      background: var(--accent-grad);
+      color: white;
+      border-bottom-right-radius: 5px;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+    .msg-row.bot .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+      backdrop-filter: blur(8px);
+    }
+    .msg-row.bot .bubble.error {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.07);
+    }
+    .bubble strong { font-weight: 700; }
+    .bubble code {
+      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+      font-size: 0.88em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .msg-time {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      padding: 0 6px;
+      opacity: 0.7;
+    }
+
+    /* typing dots */
+    .dots { display: flex; align-items: center; gap: 5px; padding: 5px 2px; }
+    .dots span {
+      width: 7px; height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite ease-in-out;
+      opacity: 0.6;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.15s; }
+    .dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-6px); opacity: 1; }
+    }
+
+    /* ══ Tarjetas TMDB ══ */
+    .tmdb-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 8px;
+      max-width: 100%;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    .tmdb-strip::-webkit-scrollbar { height: 4px; }
+    .tmdb-strip::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+
+    .tmdb-card {
+      position: relative;
+      width: 118px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .tmdb-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow);
+    }
+    .tmdb-poster {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      display: block;
+      background: var(--surface2);
+    }
+    .tmdb-poster.empty {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; opacity: 0.3;
+    }
+    .tmdb-info { padding: 8px 10px 10px; }
+    .tmdb-title {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .tmdb-meta { font-size: 10.5px; color: var(--text-muted); margin-top: 3px; }
+
+    .tmdb-card.downloaded { border-color: rgba(34, 197, 94, 0.5); }
+    .tmdb-card.downloaded::after {
+      content: '✓';
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--success);
+      color: white;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 10px rgba(34, 197, 94, 0.5);
+    }
+
+    /* ══ Zona de entrada ══ */
+    #input-area {
+      padding: 10px 20px calc(16px + env(safe-area-inset-bottom));
+      flex-shrink: 0;
+    }
+
+    #input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 7px 7px 7px 18px;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #input-row:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    #input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.45;
+      resize: none;
+      min-height: 24px;
+      max-height: 120px;
+      overflow-y: auto;
+      padding: 5px 0;
+    }
+    #input::placeholder { color: var(--text-muted); }
+
+    #send-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-grad);
+      color: white;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 12px var(--accent-glow);
+      transition: opacity 0.15s, transform 0.1s, box-shadow 0.2s;
+    }
+    #send-btn:hover:not(:disabled) { box-shadow: 0 5px 18px var(--accent-glow); }
+    #send-btn:active:not(:disabled) { transform: scale(0.92); }
+    #send-btn:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+    #send-btn svg { width: 18px; height: 18px; fill: white; margin-left: 2px; }
+
+    /* Panel de acciones (descarga en cola) */
+    #action-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: msgIn 0.3s ease;
+    }
+    #action-panel.visible { display: flex; }
+
+    .action-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--success);
+    }
+    .action-label::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .action-buttons { display: flex; gap: 10px; }
+
+    .action-btn {
+      flex: 1;
+      padding: 12px 0;
+      border-radius: 14px;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, opacity 0.15s, color 0.15s;
+    }
+    .action-btn:active { transform: scale(0.97); }
+    .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #delete-btn {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: var(--danger);
+    }
+    #delete-btn:hover:not(:disabled) { background: var(--danger); color: white; }
+    #delete-btn.confirm { background: var(--danger); color: white; }
+
+    #new-btn {
+      background: var(--accent-grad);
+      color: white;
+      box-shadow: 0 3px 12px var(--accent-glow);
+    }
+
+    #continue-link {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 2px;
+      align-self: center;
+      transition: color 0.15s;
+    }
+    #continue-link:hover { color: var(--text-soft); }
+
+    /* ══ Panel de descargas ══ */
+    #dl-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    #dl-overlay.visible { opacity: 1; pointer-events: auto; }
+
+    #dl-panel {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: min(400px, 100vw);
+      background: var(--surface-solid);
+      border-left: 1px solid var(--border);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: -16px 0 48px rgba(0, 0, 0, 0.5);
+    }
+    #dl-panel.visible { transform: translateX(0); }
+
+    .dl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .dl-head h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+    .dl-head .hint { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    #dl-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #dl-list::-webkit-scrollbar { width: 5px; }
+    #dl-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+    .dl-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      padding: 48px 20px;
+      line-height: 1.7;
+    }
+    .dl-empty .big { font-size: 34px; display: block; margin-bottom: 10px; opacity: 0.5; }
+
+    .dl-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .dl-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+    .dl-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .dl-del {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      display: flex;
+      transition: color 0.15s, background 0.15s;
+    }
+    .dl-del:hover { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+    .dl-del.confirm { color: white; background: var(--danger); }
+    .dl-del svg { width: 15px; height: 15px; }
+
+    .dl-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--surface2);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .dl-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--accent-grad);
+      transition: width 0.6s ease;
+      min-width: 2px;
+    }
+    .dl-fill.done   { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .dl-fill.paused { background: var(--text-muted); }
+    .dl-fill.error  { background: var(--danger); }
+
+    .dl-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .dl-chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      letter-spacing: 0.3px;
+    }
+    .dl-chip.down    { background: var(--accent-soft); color: var(--accent); }
+    .dl-chip.stalled { background: rgba(245, 158, 11, 0.12); color: var(--warn); }
+    .dl-chip.queued  { background: var(--surface2); color: var(--text-muted); }
+    .dl-chip.done    { background: rgba(34, 197, 94, 0.12); color: var(--success); }
+    .dl-chip.paused  { background: var(--surface2); color: var(--text-muted); }
+    .dl-chip.check   { background: rgba(245, 158, 11, 0.12); color: var(--warn); }
+    .dl-chip.error   { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
+
+    .dl-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 6px 2px 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .dl-section-title .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #3b82f6;
+    }
+    .dl-section-title.emule .dot { background: #8b5cf6; }
+
+    .dl-src {
+      font-weight: 700;
+    }
+    .dl-src.dead { color: var(--danger); }
+    .dl-src.ok   { color: var(--success); }
+
+    .dl-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 4px 2px 8px;
+      line-height: 1.5;
+    }
+
+    /* ══ Toast ══ */
+    #toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 11px 20px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ══ Móvil ══ */
+    @media (max-width: 560px) {
+      .subtitle { display: none; }
+      header { padding: 12px 14px; }
+      .tab-bar { padding: 10px 14px 2px; }
+      #messages { padding: 16px 14px 10px; }
+      #input-area { padding: 8px 14px calc(14px + env(safe-area-inset-bottom)); }
+      .bubble { max-width: 88%; }
+      #dl-panel { width: 100vw; border-left: none; }
+    }
+  </style>
+</head>
+<body class="mode-torrent">
+<div class="bg-glow"></div>
+
+<div class="app">
+
+  <header>
+    <div class="header-left">
+      <div class="logo">🎬</div>
+      <div>
+        <div class="title">MediaBot</div>
+        <div class="subtitle">Asistente de descargas</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="api-counter" class="pill">— / 500</span>
+      <span id="provider-badge" class="pill gemini">Gemini</span>
+      <button id="gui-btn" class="icon-btn" title="Cambiar a MediaBot CINE" onclick="window.location.href='/cine'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>
+        </svg>
+      </button>
+      <button id="dl-btn" class="icon-btn" title="Descargas activas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/>
+        </svg>
+        <span id="dl-badge" class="dl-badge"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="tab-bar">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-mode="torrent">🎬 Torrents</button>
+      <button class="tab" data-mode="emule">🫏 eMule</button>
+      <div class="tab-indicator"></div>
+    </div>
+  </div>
+
+  <div id="messages"></div>
+
+  <div id="input-area">
+
+    <!-- Estado normal: escribir -->
+    <div id="input-row">
+      <textarea id="input" rows="1" placeholder="Escribe una película o serie..."></textarea>
+      <button id="send-btn" title="Enviar">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+
+    <!-- Estado bloqueado: descarga añadida -->
+    <div id="action-panel">
+      <div class="action-label">Descarga añadida a la cola</div>
+      <div class="action-buttons">
+        <button class="action-btn" id="delete-btn">🗑 Eliminar</button>
+        <button class="action-btn" id="new-btn">＋ Nueva descarga</button>
+      </div>
+      <button id="continue-link">seguir conversando</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Panel de descargas -->
+<div id="dl-overlay"></div>
+<aside id="dl-panel">
+  <div class="dl-head">
+    <div>
+      <h2>Descargas</h2>
+      <div class="hint">qBittorrent + aMule · actualización en vivo</div>
+    </div>
+    <button class="icon-btn" id="dl-close" title="Cerrar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+  <div id="dl-list"></div>
+</aside>
+
+<div id="toast"></div>
+
+<script>
+  const messagesEl    = document.getElementById('messages');
+  const inputEl       = document.getElementById('input');
+  const sendBtn       = document.getElementById('send-btn');
+  const inputRow      = document.getElementById('input-row');
+  const actionPanel   = document.getElementById('action-panel');
+  const deleteBtn     = document.getElementById('delete-btn');
+  const newBtn        = document.getElementById('new-btn');
+  const continueLink  = document.getElementById('continue-link');
+  const providerBadge = document.getElementById('provider-badge');
+  const counterEl     = document.getElementById('api-counter');
+  const tabsEl        = document.getElementById('tabs');
+  const dlBtn         = document.getElementById('dl-btn');
+  const dlBadge       = document.getElementById('dl-badge');
+  const dlPanel       = document.getElementById('dl-panel');
+  const dlOverlay     = document.getElementById('dl-overlay');
+  const dlClose       = document.getElementById('dl-close');
+  const dlList        = document.getElementById('dl-list');
+  const toastEl       = document.getElementById('toast');
+
+  // ── Modo activo ─────────────────────────────────────────────────────────────
+  let currentMode = 'torrent';
+
+  const modeState = {
+    torrent: { nodes: [], locked: false },
+    emule:   { nodes: [], locked: false },
+  };
+
+  const WELCOME = {
+    torrent: '¡Hola! Dime qué **película o serie** quieres ver y me encargo de buscarla y añadirla a la cola. 🍿',
+    emule:   '¡Hola! Dime qué quieres descargar por **eMule** y lo busco en HispaShare o en la red Kad. 🫏',
+  };
+
+  const PLACEHOLDER = {
+    torrent: 'Escribe una película o serie...',
+    emule:   'Escribe algo para buscar en eMule...',
+  };
+
+  const CHAT_ENDPOINT   = { torrent: '/chat',   emule: '/chat/emule' };
+  const REMOVE_ENDPOINT = { torrent: '/remove', emule: '/remove/emule' };
+  const RESET_ENDPOINT  = { torrent: '/reset',  emule: '/reset/emule' };
+
+  // ── Helpers ─────────────────────────────────────────────────────────────────
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // Markdown ligero: **negrita**, *cursiva*, `código`
+  function md(s) {
+    let h = esc(s);
+    h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    h = h.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    h = h.replace(/\n/g, '<br>');
+    return h;
+  }
+
+  function nowTime() {
+    return new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function scrollBottom() {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function addMessage(text, role, opts = {}) {
+    const row = document.createElement('div');
+    row.className = `msg-row ${role}`;
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble' + (opts.error ? ' error' : '');
+    bubble.innerHTML = md(text);
+    row.appendChild(bubble);
+    const time = document.createElement('div');
+    time.className = 'msg-time';
+    time.textContent = nowTime();
+    row.appendChild(time);
+    messagesEl.appendChild(row);
+    scrollBottom();
+    return bubble;
+  }
+
+  function addLoading() {
+    const row = document.createElement('div');
+    row.className = 'msg-row bot';
+    row.innerHTML = '<div class="bubble"><div class="dots"><span></span><span></span><span></span></div></div>';
+    messagesEl.appendChild(row);
+    scrollBottom();
+    return row;
+  }
+
+  let toastTimer = null;
+  function toast(msg, ms = 2600) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('visible'), ms);
+  }
+
+  // ── Tarjetas TMDB ───────────────────────────────────────────────────────────
+  function renderTmdbStrip(cards, downloadedIdx) {
+    if (!cards || cards.length === 0) return null;
+    const row = document.createElement('div');
+    row.className = 'msg-row bot';
+    const strip = document.createElement('div');
+    strip.className = 'tmdb-strip';
+    cards.forEach((c, i) => {
+      const card = document.createElement('div');
+      card.className = 'tmdb-card' + (i === downloadedIdx ? ' downloaded' : '');
+      const poster = c.poster
+        ? `<img class="tmdb-poster" src="https://image.tmdb.org/t/p/w185${esc(c.poster)}" alt="" loading="lazy">`
+        : `<div class="tmdb-poster empty">🎞</div>`;
+      const typeLabel = c.type === 'tv' ? 'Serie' : 'Película';
+      card.innerHTML = `${poster}<div class="tmdb-info"><div class="tmdb-title">${esc(c.title)}</div><div class="tmdb-meta">${esc(c.year)} · ${typeLabel}</div></div>`;
+      strip.appendChild(card);
+    });
+    row.appendChild(strip);
+    return row;
+  }
+
+  // ── Tabs ────────────────────────────────────────────────────────────────────
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const newMode = tab.dataset.mode;
+      if (newMode === currentMode) return;
+
+      modeState[currentMode].nodes = Array.from(messagesEl.children);
+      modeState[currentMode].locked = actionPanel.classList.contains('visible');
+
+      currentMode = newMode;
+      document.body.className = `mode-${newMode}`;
+      tabsEl.classList.toggle('emule', newMode === 'emule');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      messagesEl.innerHTML = '';
+      if (modeState[newMode].nodes.length === 0) {
+        addMessage(WELCOME[newMode], 'bot');
+      } else {
+        modeState[newMode].nodes.forEach(n => messagesEl.appendChild(n));
+        scrollBottom();
+      }
+
+      if (modeState[newMode].locked) lockChat(false);
+      else unlockChat(false);
+
+      inputEl.placeholder = PLACEHOLDER[newMode];
+    });
+  });
+
+  // ── Contador y proveedor ────────────────────────────────────────────────────
+  function updateCounter(remaining, limit) {
+    if (remaining == null) return;
+    counterEl.textContent = `${remaining} / ${limit ?? 500}`;
+    counterEl.className = 'pill' +
+      (remaining <= 30 ? ' critical' : remaining <= 100 ? ' warn' : '');
+  }
+
+  async function updateProviderBadge() {
+    try {
+      const r = await fetch('/status');
+      const d = await r.json();
+      providerBadge.textContent = d.provider === 'groq' ? 'Groq' : 'Gemini';
+      providerBadge.className = `pill ${d.provider}`;
+      updateCounter(d.remaining, d.limit);
+    } catch {}
+  }
+  updateProviderBadge();
+
+  // ── Estado de la UI ─────────────────────────────────────────────────────────
+  function lockChat(focus = true) {
+    inputRow.style.display = 'none';
+    actionPanel.classList.add('visible');
+    deleteBtn.disabled = false;
+    deleteBtn.classList.remove('confirm');
+    deleteBtn.textContent = '🗑 Eliminar';
+    if (focus) newBtn.focus();
+  }
+
+  function unlockChat(focus = true) {
+    actionPanel.classList.remove('visible');
+    inputRow.style.display = 'flex';
+    sendBtn.disabled = false;
+    inputEl.disabled = false;
+    if (focus) inputEl.focus();
+  }
+
+  // Auto-resize del textarea
+  inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = inputEl.scrollHeight + 'px';
+  });
+
+  // ── Enviar mensaje ──────────────────────────────────────────────────────────
+  async function send() {
+    const text = inputEl.value.trim();
+    if (!text || sendBtn.disabled) return;
+
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
+    sendBtn.disabled = true;
+    inputEl.disabled = true;
+
+    addMessage(text, 'user');
+    const loader = addLoading();
+
+    try {
+      const res = await fetch(CHAT_ENDPOINT[currentMode], {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text }),
+        signal: AbortSignal.timeout(180000),
+      });
+      const data = await res.json();
+      loader.remove();
+      updateProviderBadge();
+      updateCounter(data.remaining, data.limit);
+
+      const tmdbRow = renderTmdbStrip(data.tmdb, data.tmdb_downloaded ?? null);
+      if (tmdbRow) { messagesEl.appendChild(tmdbRow); scrollBottom(); }
+
+      addMessage(data.response || data.error || 'Sin respuesta.', 'bot', { error: !!data.error });
+
+      if (data.downloaded) {
+        modeState[currentMode].locked = true;
+        lockChat();
+        refreshDownloads();   // refleja la nueva descarga en el badge
+      } else {
+        modeState[currentMode].locked = false;
+        sendBtn.disabled = false;
+        inputEl.disabled = false;
+        inputEl.focus();
+      }
+    } catch (e) {
+      loader.remove();
+      addMessage('No se pudo conectar con el servidor.', 'bot', { error: true });
+      sendBtn.disabled = false;
+      inputEl.disabled = false;
+    }
+  }
+
+  sendBtn.addEventListener('click', send);
+  inputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+
+  // ── Eliminar última descarga (doble confirmación) ───────────────────────────
+  let deleteArmed = false;
+  deleteBtn.addEventListener('click', async () => {
+    if (!deleteArmed) {
+      deleteArmed = true;
+      deleteBtn.classList.add('confirm');
+      deleteBtn.textContent = '¿Seguro? Pulsa otra vez';
+      setTimeout(() => {
+        deleteArmed = false;
+        deleteBtn.classList.remove('confirm');
+        deleteBtn.textContent = '🗑 Eliminar';
+      }, 3500);
+      return;
+    }
+    deleteArmed = false;
+    deleteBtn.disabled = true;
+    try {
+      const res = await fetch(REMOVE_ENDPOINT[currentMode], { method: 'POST' });
+      const data = await res.json();
+      if (data.ok) {
+        toast('Descarga eliminada 🗑');
+        addMessage('Descarga eliminada. ¿Buscamos otra versión?', 'bot');
+        modeState[currentMode].locked = false;
+        unlockChat();
+        refreshDownloads();
+      } else {
+        addMessage(`No se pudo eliminar: ${data.error}`, 'bot', { error: true });
+        deleteBtn.disabled = false;
+        deleteBtn.classList.remove('confirm');
+        deleteBtn.textContent = '🗑 Eliminar';
+      }
+    } catch {
+      addMessage('Error al contactar con el servidor.', 'bot', { error: true });
+      deleteBtn.disabled = false;
+    }
+  });
+
+  // ── Nueva descarga ──────────────────────────────────────────────────────────
+  newBtn.addEventListener('click', async () => {
+    newBtn.disabled = true;
+    try {
+      await fetch(RESET_ENDPOINT[currentMode], { method: 'POST' });
+    } finally {
+      messagesEl.innerHTML = '';
+      modeState[currentMode].nodes = [];
+      modeState[currentMode].locked = false;
+      addMessage(WELCOME[currentMode], 'bot');
+      newBtn.disabled = false;
+      unlockChat();
+    }
+  });
+
+  // ── Seguir conversando sin resetear ─────────────────────────────────────────
+  continueLink.addEventListener('click', () => {
+    modeState[currentMode].locked = false;
+    unlockChat();
+  });
+
+  // ══ Panel de descargas en vivo ══════════════════════════════════════════════
+  const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+
+  let panelOpen = false;
+  let pollTimer = null;
+  let armedDelete = null;   // hash del item con borrado "armado"
+
+  function fmtBytes(b) {
+    if (!b) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    let i = 0, n = b;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+    return n.toFixed(n >= 100 || i === 0 ? 0 : 1) + ' ' + units[i];
+  }
+
+  function fmtEta(s) {
+    if (s == null || s < 0 || s >= 8640000) return '';
+    if (s < 60) return `${s}s`;
+    if (s < 3600) return `${Math.round(s / 60)}m`;
+    return `${Math.floor(s / 3600)}h ${Math.round((s % 3600) / 60)}m`;
+  }
+
+  function dlItemHtml(t, metaHtml) {
+    return `
+      <div class="dl-item-top">
+        <div class="dl-name">${esc(t.name)}</div>
+        <button class="dl-del" data-hash="${esc(t.hash)}" title="Eliminar descarga y archivos">${TRASH_SVG}</button>
+      </div>
+      <div class="dl-bar"><div class="dl-fill ${t.kind}" style="width:${t.progress}%"></div></div>
+      <div class="dl-meta">
+        <span class="dl-chip ${t.kind}">${esc(t.state)}</span>
+        <span>${metaHtml}</span>
+      </div>`;
+  }
+
+  function sectionTitle(label, emule = false) {
+    const el = document.createElement('div');
+    el.className = 'dl-section-title' + (emule ? ' emule' : '');
+    el.innerHTML = `<span class="dot"></span>${label}`;
+    return el;
+  }
+
+  function renderDownloads(data) {
+    if (!data) {
+      dlList.innerHTML = '<div class="dl-empty"><span class="big">📡</span>No se pudo conectar con el servidor.</div>';
+      return;
+    }
+    const torrents = data.items || [];
+    const amule = data.amule || [];
+    dlList.innerHTML = '';
+
+    if (torrents.length === 0 && amule.length === 0 && !data.qbit_error) {
+      dlList.innerHTML = '<div class="dl-empty"><span class="big">🌙</span>No hay descargas.<br>Pide algo en el chat y aparecerá aquí.</div>';
+      return;
+    }
+
+    // — Torrents —
+    dlList.appendChild(sectionTitle('Torrents'));
+    if (data.qbit_error) {
+      const note = document.createElement('div');
+      note.className = 'dl-note';
+      note.textContent = data.qbit_error;
+      dlList.appendChild(note);
+    } else if (torrents.length === 0) {
+      const note = document.createElement('div');
+      note.className = 'dl-note';
+      note.textContent = 'Sin torrents.';
+      dlList.appendChild(note);
+    }
+    for (const t of torrents) {
+      const item = document.createElement('div');
+      item.className = 'dl-item';
+      const speed = t.dlspeed > 0 ? ` · ↓ ${fmtBytes(t.dlspeed)}/s` : '';
+      const eta = (t.kind === 'down' && fmtEta(t.eta)) ? ` · ⏳ ${fmtEta(t.eta)}` : '';
+      const cat = t.category ? ` · ${esc(t.category)}` : '';
+      item.innerHTML = dlItemHtml(t, `${t.progress}% · ${fmtBytes(t.size)}${speed}${eta}${cat}`);
+      dlList.appendChild(item);
+    }
+
+    // — eMule —
+    if (amule.length > 0) {
+      dlList.appendChild(sectionTitle('eMule', true));
+      for (const t of amule) {
+        const item = document.createElement('div');
+        item.className = 'dl-item';
+        const srcClass = t.sources === 0 ? 'dead' : 'ok';
+        const srcLabel = t.sources === 0
+          ? '<span class="dl-src dead">0 fuentes — muerta</span>'
+          : `<span class="dl-src ok">${t.sources} fuente${t.sources === 1 ? '' : 's'}</span>`;
+        const speed = t.speed ? ` · ↓ ${esc(t.speed)}` : '';
+        item.innerHTML = dlItemHtml(t, `${t.progress}% · ${esc(t.size)}${speed} · ${srcLabel}`);
+        dlList.appendChild(item);
+      }
+    }
+
+    // El panel se repinta cada 4s: re-aplicar el estado "armado" del borrado
+    // para que el botón rojo de confirmación no se pierda entre refrescos
+    if (armedDelete) {
+      const armedBtn = dlList.querySelector(`.dl-del[data-hash="${armedDelete}"]`);
+      if (armedBtn) armedBtn.classList.add('confirm');
+    }
+  }
+
+  async function refreshDownloads(renderList = panelOpen) {
+    try {
+      const r = await fetch('/downloads');
+      const data = await r.json();
+      const n = data.active ?? 0;
+      dlBadge.textContent = n;
+      dlBadge.classList.toggle('visible', n > 0);
+      if (renderList) renderDownloads(data);
+    } catch {
+      if (renderList) renderDownloads(null);
+    }
+  }
+
+  function openPanel() {
+    panelOpen = true;
+    dlPanel.classList.add('visible');
+    dlOverlay.classList.add('visible');
+    dlList.innerHTML = '<div class="dl-empty"><span class="big">⏳</span>Cargando…</div>';
+    refreshDownloads(true);
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => refreshDownloads(true), 4000);
+  }
+
+  function closePanel() {
+    panelOpen = false;
+    armedDelete = null;
+    dlPanel.classList.remove('visible');
+    dlOverlay.classList.remove('visible');
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => refreshDownloads(false), 20000);
+  }
+
+  dlBtn.addEventListener('click', openPanel);
+  dlClose.addEventListener('click', closePanel);
+  dlOverlay.addEventListener('click', closePanel);
+
+  // Borrado de un torrent del panel (doble click de confirmación)
+  dlList.addEventListener('click', async e => {
+    const btn = e.target.closest('.dl-del');
+    if (!btn) return;
+    const hash = btn.dataset.hash;
+    if (armedDelete !== hash) {
+      armedDelete = hash;
+      dlList.querySelectorAll('.dl-del').forEach(b => b.classList.remove('confirm'));
+      btn.classList.add('confirm');
+      setTimeout(() => {
+        if (armedDelete === hash) {
+          armedDelete = null;
+          dlList.querySelectorAll('.dl-del.confirm').forEach(b => b.classList.remove('confirm'));
+        }
+      }, 6000);
+      return;
+    }
+    armedDelete = null;
+    try {
+      const r = await fetch('/downloads/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hash }),
+      });
+      const d = await r.json();
+      if (d.ok) {
+        toast('Descarga eliminada 🗑');
+        refreshDownloads(true);
+      } else {
+        toast(d.error || 'No se pudo eliminar.');
+      }
+    } catch {
+      toast('Error de conexión.');
+    }
+  });
+
+  // Polling inicial del badge (cada 20s en segundo plano)
+  pollTimer = setInterval(() => refreshDownloads(false), 20000);
+  refreshDownloads(false);
+
+  // ── Mensaje de bienvenida inicial ───────────────────────────────────────────
+  addMessage(WELCOME.torrent, 'bot');
+  inputEl.focus();
+</script>
+</body>
+</html>
